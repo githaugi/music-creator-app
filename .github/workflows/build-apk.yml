@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,7 +28,11 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug
         working-directory: android
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Musahommat-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Musahommat.apk
+          gh release create "v${{ github.run_number }}" Musahommat.apk \
+            --title "Musahommat build ${{ github.run_number }}" \
+            --notes "Debug APK built from commit ${{ github.sha }}"
